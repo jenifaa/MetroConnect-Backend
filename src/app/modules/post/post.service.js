@@ -258,4 +258,5 @@ export const postServices = {
   addComment,
   deleteComment,
   getPostsByAuthorId,
+  repost
 };

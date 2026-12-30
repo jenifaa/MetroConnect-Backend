@@ -149,7 +149,20 @@ const getMyPosts = catchAsync(async (req, res) => {
 });
 
 
+const repost = catchAsync(async (req, res) => {
+  const result = await postServices.repost(
+    req.params.id,
+    req.body.note,
+    req.user,
+  );
 
+  sendResponse(res, {
+    statusCode: httpStatus.CREATED,
+    success: true,
+    message: "Post reposted successfully",
+    data: result,
+  });
+});
 
 export const postController = {
   createPost,
@@ -162,4 +175,5 @@ export const postController = {
   deleteComment,
   getPostsByAuthorId,
   getMyPosts,
+  repost
 };
