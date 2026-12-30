@@ -67,6 +67,7 @@ const postSchema = new mongoose.Schema(
       ref: "User",
       required: true,
     },
+    repostOf: { type: mongoose.Schema.Types.ObjectId, ref: "Post", default: null },
     isAnonymous: {
       type: Boolean,
       default: false,

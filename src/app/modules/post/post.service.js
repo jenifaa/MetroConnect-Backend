@@ -162,6 +162,45 @@ const addComment = async (postId, text, decodedToken) => {
   return formatPostForViewer(populated, decodedToken);
 };
 
+
+
+const repost = async (postId, note, decodedToken) => {
+  const target = await findActivePost(postId);
+  // reposting a repost points back to the original
+  const originalId = target.repostOf || target._id;
+  const original = await findActivePost(originalId);
+  const userId = decodedToken.userId;
+
+  const exists = await Post.exists({
+    author: userId,
+    repostOf: originalId,
+    isDeleted: false,
+  });
+  if (exists) {
+    throw new AppError(httpStatus.CONFLICT, "You already reposted this");
+  }
+
+  const created = await Post.create({
+    author: userId,
+    repostOf: originalId,
+    content: note || "",
+  });
+
+  if (original.author.toString() !== userId.toString()) {
+    await notificationServices.createNotification({
+      receiver: original.author,
+      sender: userId,
+      type: NotificationType.POST_REPOST,
+      message: "Someone reposted your post",
+    });
+  }
+
+  const populated = await Post.findById(created._id).populate(postPopulate);
+  return formatPostForViewer(populated, decodedToken);
+};
+
+
+
 const deleteComment = async (postId, commentId, decodedToken) => {
   const post = await findActivePost(postId);
   const comment = post.comments.id(commentId);
