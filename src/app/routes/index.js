@@ -40,7 +40,7 @@ const moduleRoutes = [
     route: lostFoundRouter,
   },
   {
-    path: "/qna",
+    path: "/questions",
     route: qnaRouter,
   }
 ];
