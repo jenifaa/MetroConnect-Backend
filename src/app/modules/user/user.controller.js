@@ -69,15 +69,21 @@ const getUser = async (req, res) => {
 
 const updateUser = async (req, res) => {
   try {
+    const payload = { ...req.body };
+    if (req.file?.path) {
+      payload.picture = req.file.path;
+    }
+
     const user = await userServices.updateUser(
       req.params.id,
-      req.body,
+      payload,
       req.user
     );
 
     res.json(user);
   } catch (err) {
-    res.status(500).json({
+    res.status(err.statusCode || 500).json({
+      success: false,
       message: err.message,
     });
   }

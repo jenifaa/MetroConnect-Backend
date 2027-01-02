@@ -44,9 +44,13 @@ const getLostFoundById = catchAsync(async (req, res) => {
 });
 
 const updateLostFound = catchAsync(async (req, res) => {
+  const payload = req.file?.path
+    ? { ...req.body, image: req.file.path }
+    : req.body;
+
   const item = await lostFoundServices.updateLostFound(
     req.params.id,
-    req.body,
+    payload,
     req.user,
   );
 

@@ -36,6 +36,7 @@ lostFoundRouter.get(
 lostFoundRouter.patch(
   "/:id",
   checkAuth(...allRoles),
+  multerUpload.single("file"),
   validateRequest(updateLostFoundSchema),
   lostFoundController.updateLostFound,
 );

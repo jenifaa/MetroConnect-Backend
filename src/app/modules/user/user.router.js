@@ -2,12 +2,8 @@ import { Router } from "express";
 import { userController } from "./user.controller.js";
 import { Role } from "./user.model.js";
 import { checkAuth } from "../../middlewares/checkAuth.js";
-
-import {
- 
-  updateUserValidation,
-} from "./user.validation.js";
-import { validateRequest } from "../../middlewares/validateRequest.js";
+import { multerUpload } from "../../config/multer.config.js";
+import { updateUserValidation, validate } from "./user.validation.js";
 
 const userRouter = Router();
 
@@ -26,8 +22,10 @@ userRouter.get(
 );
 userRouter.patch(
   "/:id",
-  validateRequest(updateUserValidation),
   checkAuth(...Object.values(Role)),
+  multerUpload.single("file"),
+  updateUserValidation,
+  validate,
   userController.updateUser,
 );
 userRouter.delete(

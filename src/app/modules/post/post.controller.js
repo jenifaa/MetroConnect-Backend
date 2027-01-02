@@ -44,9 +44,13 @@ const getPostById = catchAsync(async (req, res) => {
 });
 
 const updatePost = catchAsync(async (req, res) => {
+  const payload = req.file?.path
+    ? { ...req.body, image: req.file.path }
+    : req.body;
+
   const post = await postServices.updatePost(
     req.params.id,
-    req.body,
+    payload,
     req.user,
   );
 

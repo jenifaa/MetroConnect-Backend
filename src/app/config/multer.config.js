@@ -5,30 +5,32 @@ import { cloudinaryUpload } from "./cloudinary.config.js";
 
 const storage = new CloudinaryStorage({
   cloudinary: cloudinaryUpload,
-  params: {
-    public_id: (req, file) => {
-      const fileName = file.originalname
-        .toLowerCase()
-        .replace(/\s+/g, "-")
-        .replace(/\./g, "-")
-        .replace(/[^a-z0-9\-\.]/g, "");
+  params: async (_req, file) => {
+    const baseName = file.originalname
+      .replace(/\.[^/.]+$/, "")
+      .toLowerCase()
+      .replace(/\s+/g, "-")
+      .replace(/[^a-z0-9-]/g, "")
+      .slice(0, 60);
 
-      const extension = file.originalname.split(".").pop();
-
-      const uniqueFileName =
-        Math.random().toString(36).substring(2) +
-        "-" +
-        Date.now() +
-        "-" +
-        fileName +
-        "." +
-        extension;
-
-      return uniqueFileName;
-    },
+    return {
+      folder: "metroconnect",
+      allowed_formats: ["jpg", "jpeg", "png", "webp", "gif"],
+      public_id: `${Date.now()}-${Math.random().toString(36).slice(2, 10)}-${baseName || "image"}`,
+    };
   },
 });
 
 export const multerUpload = multer({
   storage,
+  limits: {
+    fileSize: 5 * 1024 * 1024, // 5 MB
+  },
+  fileFilter: (_req, file, cb) => {
+    if (file.mimetype && file.mimetype.startsWith("image/")) {
+      cb(null, true);
+    } else {
+      cb(new Error("Only image files are allowed"), false);
+    }
+  },
 });

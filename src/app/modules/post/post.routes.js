@@ -43,6 +43,7 @@ postRouter.get("/:id", checkAuth(...allRoles), postController.getPostById);
 postRouter.patch(
   "/:id",
   checkAuth(...allRoles),
+  multerUpload.single("file"),
   validateRequest(updatePostSchema),
   postController.updatePost,
 );
