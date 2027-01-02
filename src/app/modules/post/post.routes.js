@@ -68,9 +68,9 @@ postRouter.delete(
   checkAuth(...allRoles),
   postController.deleteComment,
 );
-router.post(
+postRouter.post(
   "/:id/repost",
   checkAuth(...Object.values(Role)),
-  PostControllers.repost,
+  postController.repost,
 );
 export default postRouter;

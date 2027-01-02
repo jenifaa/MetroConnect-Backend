@@ -1,14 +1,31 @@
+import httpStatus from "http-status-codes";
 import { catchAsync } from "../../utils/catchAsync.js";
 import { sendResponse } from "../../utils/sendResponse.js";
+import { createUserToken } from "../../utils/userTokens.js";
+import { setAuthCookie } from "../../utils/setCookie.js";
 import { userServices } from "./user.service.js";
 
 const createUser = async (req, res) => {
   try {
     const user = await userServices.createUser(req.body);
+    const userTokens = createUserToken(user);
+    const { password: _password, ...rest } = user.toObject();
 
-    res.status(201).json(user);
+    setAuthCookie(res, userTokens);
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.CREATED,
+      message: "User created successfully",
+      data: {
+        accessToken: userTokens.accessToken,
+        refreshToken: userTokens.refreshToken,
+        user: rest,
+      },
+    });
   } catch (err) {
-    res.status(500).json({
+    res.status(err.statusCode || httpStatus.INTERNAL_SERVER_ERROR).json({
+      success: false,
       message: err.message,
     });
   }

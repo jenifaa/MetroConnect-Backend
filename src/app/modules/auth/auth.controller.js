@@ -2,7 +2,7 @@ import passport from "passport";
 import { catchAsync } from "../../utils/catchAsync.js";
 import AppError from "../../errorHelpers/AppError.js";
 import { createUserToken } from "../../utils/userTokens.js";
-import { setAuthCookie } from "../../utils/setCookie.js";
+import { clearAuthCookies, setAuthCookie } from "../../utils/setCookie.js";
 import { sendResponse } from "../../utils/sendResponse.js";
 import httpStatus from "http-status-codes";
 import { AuthServices } from "./auth.services.js";
@@ -82,17 +82,7 @@ const googleCallbackController = catchAsync(async (req, res, next) => {
 });
 
 const logout = catchAsync(async (req, res, next) => {
-  res.clearCookie("accessToken", {
-    httpOnly: true,
-    secure: false,
-    sameSite: "lax",
-  });
-
-  res.clearCookie("refreshToken", {
-    httpOnly: true,
-    secure: false,
-    sameSite: "lax",
-  });
+  clearAuthCookies(res);
 
   sendResponse(res, {
     success: true,
